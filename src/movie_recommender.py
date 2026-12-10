@@ -1,11 +1,13 @@
 
 import argparse
 import io
-import os
+import json
 import urllib.request
 import zipfile
 from pathlib import Path
+from datetime import datetime
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
@@ -16,6 +18,10 @@ from sklearn.pipeline import Pipeline
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 FOLDER = DATA_DIR / "ml-latest-small"
+MODELS_DIR = BASE_DIR / "models"
+MODEL_PATH = MODELS_DIR / "user_recommender.pkl"
+METADATA_PATH = MODELS_DIR / "model_metadata.json"
+LOG_PATH = DATA_DIR / "prediction_logs.csv"
 
 URL = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
 RANDOM_STATE = 42
@@ -66,6 +72,39 @@ def load_prepared_splits():
     test = pd.read_csv(DATA_DIR / "test_ratings.csv")
 
     return movies, train, validation, test
+
+
+def save_model(model, best_k, results, training_count):
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    joblib.dump(model, MODEL_PATH)
+
+    metadata = {
+        "model": "User-Based Collaborative Filtering",
+        "dataset": "MovieLens ml-latest-small",
+        "best_k": best_k,
+        "training_ratings": training_count,
+        "test_rmse": round(float(results["rmse"]), 3),
+        "test_mae": round(float(results["mae"]), 3),
+        "baseline_rmse": round(float(results["baseline_rmse"]), 3),
+        "baseline_mae": round(float(results["baseline_mae"]), 3),
+        "saved_at": datetime.now().isoformat()
+    }
+
+    with open(METADATA_PATH, "w", encoding="utf-8") as file:
+        json.dump(metadata, file, indent=4)
+
+    print("\nTRAINED MODEL SAVED")
+    print("-" * 40)
+    print(f"Model: {MODEL_PATH}")
+    print(f"Metadata: {METADATA_PATH}")
+
+
+def load_saved_model():
+    if not MODEL_PATH.exists():
+        return None
+
+    return joblib.load(MODEL_PATH)
 
 
 def similar_movies(movies, title, n=10):
@@ -374,6 +413,40 @@ def recommend(
     return result
 
 
+def log_recommendation_activity(user_id, requested_count, recommendations):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    record = pd.DataFrame([{
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+        "user_id": user_id,
+        "requested_count": requested_count,
+        "generated_count": len(recommendations),
+        "recommended_movies": json.dumps(
+            recommendations["title"].tolist()
+        )
+    }])
+
+    record.to_csv(
+        LOG_PATH,
+        mode="a",
+        header=not LOG_PATH.exists(),
+        index=False
+    )
+
+
+def load_prediction_logs():
+    if not LOG_PATH.exists():
+        return pd.DataFrame(columns=[
+            "timestamp",
+            "user_id",
+            "requested_count",
+            "generated_count",
+            "recommended_movies"
+        ])
+
+    return pd.read_csv(LOG_PATH)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Movie Recommendation System"
@@ -488,6 +561,13 @@ def main():
         model,
         test,
         movies
+    )
+
+    save_model(
+        model,
+        best_k,
+        results,
+        len(final_train)
     )
 
     print("\nFINAL TEST RESULTS")

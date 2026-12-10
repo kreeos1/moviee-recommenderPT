@@ -3,13 +3,18 @@ import streamlit as st
 import pandas as pd
 
 from src.movie_recommender import (
+    DATA_DIR,
     load_prepared_splits,
+    load_saved_model,
+    save_model,
     similar_movies,
     filter_movies,
     UserBasedRecommender,
     evaluate,
     recommend,
-    tune_model
+    tune_model,
+    log_recommendation_activity,
+    load_prediction_logs
 )
 
 st.set_page_config(
@@ -21,25 +26,116 @@ st.set_page_config(
 st.title("🎬 Movie Recommendation System")
 st.write("Discover similar movies, search by genre, and get personalized recommendations.")
 
+
+def display_movie_cards(data):
+    if data is None or data.empty:
+        st.info("No movies to display.")
+        return
+
+    for start in range(0, len(data), 3):
+        columns = st.columns(3)
+
+        for column, (_, movie) in zip(
+            columns,
+            data.iloc[start:start + 3].iterrows()
+        ):
+            with column:
+                with st.container(border=True):
+                    title = movie.get("title", "Unknown Movie")
+                    genres = movie.get("genres", "Unknown")
+                    year = movie.get("year", None)
+                    average_rating = movie.get("average_rating", None)
+                    rating_count = movie.get("rating_count", None)
+                    predicted_rating = movie.get("predicted_rating", None)
+
+                    st.subheader(str(title))
+
+                    if pd.notna(year):
+                        st.caption(f"Release Year: {int(year)}")
+
+                    st.write(f"**Genres:** {genres}")
+
+                    if pd.notna(average_rating) and float(average_rating) > 0:
+                        st.write(f"**Average Rating:** {float(average_rating):.2f} / 5")
+
+                    if pd.notna(rating_count):
+                        st.write(f"**Number of Ratings:** {int(rating_count):,}")
+
+                    if pd.notna(predicted_rating):
+                        st.write(f"**Predicted Rating:** {float(predicted_rating):.2f} / 5")
+
+
 @st.cache_data
 def get_data():
     return load_prepared_splits()
 
+
 @st.cache_resource
 def train_model():
     movies, train, validation, test = get_data()
-
-    best_k, tuning_results = tune_model(train, validation, movies)
 
     final_train = pd.concat(
         [train, validation],
         ignore_index=True
     )
 
-    model = UserBasedRecommender(k=best_k)
-    model.fit(final_train)
+    model = load_saved_model()
 
-    results = evaluate(model, test, movies)
+    experiment_path = DATA_DIR / "experiment_results.csv"
+
+    if model is not None and experiment_path.exists():
+        tuning_results = pd.read_csv(experiment_path)
+
+        tuning_results = tuning_results[
+            ["k", "validation_rmse", "validation_mae"]
+        ]
+
+        best_k = model.k
+
+        results = evaluate(
+            model,
+            test,
+            movies
+        )
+
+        model_status = "Saved trained model loaded successfully."
+
+    else:
+        best_k, tuning_results = tune_model(
+            train,
+            validation,
+            movies
+        )
+
+        model = UserBasedRecommender(
+            k=best_k
+        ).fit(final_train)
+
+        results = evaluate(
+            model,
+            test,
+            movies
+        )
+
+        save_model(
+            model,
+            best_k,
+            results,
+            len(final_train)
+        )
+
+        experiment = tuning_results.copy()
+        experiment["selected"] = experiment["k"] == best_k
+        experiment["test_rmse"] = results["rmse"]
+        experiment["test_mae"] = results["mae"]
+        experiment["dataset"] = "MovieLens ml-latest-small"
+
+        experiment.to_csv(
+            experiment_path,
+            index=False
+        )
+
+        model_status = "New model trained and saved successfully."
 
     return (
         movies,
@@ -50,8 +146,10 @@ def train_model():
         model,
         results,
         best_k,
-        tuning_results
+        tuning_results,
+        model_status
     )
+
 
 try:
     (
@@ -63,14 +161,16 @@ try:
         model,
         results,
         best_k,
-        tuning_results
+        tuning_results,
+        model_status
     ) = train_model()
 
 except Exception as error:
     st.error(f"Unable to load or train the recommendation model: {error}")
     st.stop()
 
-st.success("Dataset loaded and recommendation model is ready.")
+
+st.success(model_status)
 
 metric1, metric2, metric3 = st.columns(3)
 
@@ -78,12 +178,15 @@ metric1.metric("Total Movies", f"{len(movies):,}")
 metric2.metric("Total Ratings", f"{len(train) + len(validation) + len(test):,}")
 metric3.metric("Selected K Value", best_k)
 
-tab1, tab2, tab3, tab4 = st.tabs([
+
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "Similar Movies",
     "Movie Search",
     "Personalized Recommendations",
-    "Model Evaluation"
+    "Model Evaluation",
+    "Prediction Monitoring"
 ])
+
 
 with tab1:
     st.header("Find Similar Movies")
@@ -96,37 +199,36 @@ with tab1:
 
     if st.button("Find Similar Movies"):
         if movie_title.strip():
-            matched_title, similar_results = similar_movies(
-                movies,
-                movie_title,
-                n=10
-            )
-
-            if matched_title and similar_results is not None and not similar_results.empty:
-                selected_movie = movies[
-                    movies["title"] == matched_title
-                ]
-
-                st.subheader("Selected Movie")
-
-                if not selected_movie.empty:
-                    st.dataframe(
-                        selected_movie[["title", "genres"]],
-                        use_container_width=True,
-                        hide_index=True
-                    )
-
-                st.subheader("10 Similar Movies")
-
-                st.dataframe(
-                    similar_results,
-                    use_container_width=True,
-                    hide_index=True
+            try:
+                matched_title, similar_results = similar_movies(
+                    movies,
+                    movie_title,
+                    n=10
                 )
-            else:
-                st.warning("Movie not found. Please try another title.")
+
+                if matched_title and similar_results is not None and not similar_results.empty:
+                    selected_movie = movies[
+                        movies["title"] == matched_title
+                    ]
+
+                    st.subheader("Selected Movie")
+
+                    if not selected_movie.empty:
+                        display_movie_cards(selected_movie)
+
+                    st.subheader("10 Similar Movies")
+
+                    display_movie_cards(similar_results)
+
+                else:
+                    st.warning("Movie not found. Please try another title.")
+
+            except SystemExit as error:
+                st.warning(str(error))
+
         else:
             st.warning("Please enter a movie title.")
+
 
 with tab2:
     st.header("Search Movies")
@@ -178,15 +280,13 @@ with tab2:
         )
 
         if filtered is not None and not filtered.empty:
-            st.dataframe(
-                filtered,
-                use_container_width=True,
-                hide_index=True
-            )
+            display_movie_cards(filtered)
 
             st.caption(f"{len(filtered)} movies found.")
+
         else:
             st.warning("No movies matched your filters.")
+
 
 with tab3:
     st.header("Personalized Movie Recommendations")
@@ -217,13 +317,19 @@ with tab3:
         )
 
         if recommendations is not None and not recommendations.empty:
-            st.dataframe(
-                recommendations,
-                use_container_width=True,
-                hide_index=True
+            log_recommendation_activity(
+                int(selected_user),
+                recommendation_count,
+                recommendations
             )
+
+            display_movie_cards(recommendations)
+
+            st.success("Recommendation activity recorded successfully.")
+
         else:
             st.warning("No recommendations available for this user.")
+
 
 with tab4:
     st.header("Model Evaluation")
@@ -308,6 +414,46 @@ with tab4:
         use_container_width=True,
         hide_index=True
     )
+
+
+with tab5:
+    st.header("Prediction Activity Monitoring")
+    st.write("Monitor recorded personalized recommendation requests.")
+
+    logs = load_prediction_logs()
+
+    if not logs.empty:
+        metric1, metric2, metric3 = st.columns(3)
+
+        metric1.metric(
+            "Total Requests",
+            len(logs)
+        )
+
+        metric2.metric(
+            "Unique Users",
+            logs["user_id"].nunique()
+        )
+
+        metric3.metric(
+            "Movies Recommended",
+            int(logs["generated_count"].sum())
+        )
+
+        st.subheader("Recommendation Activity")
+
+        st.dataframe(
+            logs.sort_values(
+                "timestamp",
+                ascending=False
+            ),
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.info("No recommendation activity has been recorded yet.")
+
 
 st.divider()
 st.caption("Machine Learning Project | Movie Recommendation System")

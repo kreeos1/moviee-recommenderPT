@@ -1,0 +1,11 @@
+{
+    "model": "User-Based Collaborative Filtering",
+    "dataset": "MovieLens ml-latest-small",
+    "best_k": 50,
+    "training_ratings": 90752,
+    "test_rmse": 0.993,
+    "test_mae": 0.764,
+    "baseline_rmse": 1.055,
+    "baseline_mae": 0.834,
+    "saved_at": "2026-12-10T23:56:28.024077"
+}
