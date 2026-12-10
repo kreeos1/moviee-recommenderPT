@@ -1022,6 +1022,225 @@ div[role="radiogroup"] label p {
     }
 }
 
+
+/* MOVIEMODE BRAND AND READABILITY FINAL */
+
+.top-brand {
+    display: block;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+    font-size: 42px !important;
+    line-height: 0.95 !important;
+    letter-spacing: -1.8px;
+}
+
+.top-brand-caption {
+    display: block;
+    width: 100%;
+    margin: 6px 0 0 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+    font-size: 10.5px !important;
+    line-height: 1.4 !important;
+    letter-spacing: 1.2px !important;
+    white-space: nowrap;
+}
+
+div[role="radiogroup"] label p {
+    font-size: 12px !important;
+    font-weight: 800 !important;
+}
+
+.page-topline span {
+    font-size: 11px !important;
+}
+
+.hero-kicker {
+    font-size: 12px !important;
+}
+
+.hero-description {
+    font-size: 15px !important;
+    line-height: 1.75 !important;
+}
+
+.hero-footer {
+    font-size: 10px !important;
+}
+
+.section-kicker {
+    font-size: 12px !important;
+}
+
+.section-title {
+    font-size: 38px !important;
+    line-height: 1.1 !important;
+}
+
+.section-description {
+    font-size: 14.5px !important;
+    line-height: 1.7 !important;
+}
+
+.metric-label {
+    font-size: 12px !important;
+}
+
+.metric-value {
+    font-size: 40px !important;
+}
+
+.metric-note {
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+}
+
+.feature-number {
+    font-size: 30px !important;
+}
+
+.feature-title {
+    font-size: 16px !important;
+}
+
+.feature-description {
+    font-size: 13px !important;
+    line-height: 1.7 !important;
+}
+
+.movie-art-top,
+.movie-art-bottom {
+    font-size: 9px !important;
+}
+
+.movie-art-word {
+    font-size: 30px !important;
+}
+
+.movie-title {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+    min-height: 48px;
+}
+
+.movie-genres {
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    min-height: 38px;
+}
+
+.movie-stat-label {
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+}
+
+.movie-stat-value {
+    font-size: 15px !important;
+    line-height: 1.4 !important;
+}
+
+.stButton > button,
+.stFormSubmitButton > button {
+    font-size: 13px !important;
+}
+
+.stTextInput input,
+.stNumberInput input {
+    font-size: 15px !important;
+}
+
+[data-baseweb="select"] {
+    font-size: 15px !important;
+}
+
+[data-testid="stWidgetLabel"] p {
+    font-size: 13px !important;
+}
+
+[data-testid="stMetricLabel"] {
+    font-size: 12px !important;
+}
+
+[data-testid="stDataFrame"] {
+    font-size: 14px !important;
+}
+
+.stMarkdown p,
+.stMarkdown li {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+    .top-brand {
+        font-size: 35px !important;
+    }
+
+    .top-brand-caption {
+        font-size: 9px !important;
+    }
+
+    .section-title {
+        font-size: 30px !important;
+    }
+
+    .movie-title {
+        font-size: 16px !important;
+    }
+}
+
+
+/* MOVIEMODE HEADER ALIGNMENT FIX */
+
+div[data-testid="stHorizontalBlock"]:has(.top-brand) {
+    display: flex !important;
+    align-items: center !important;
+    gap: 20px !important;
+    padding: 8px 0 14px !important;
+    margin: 0 0 10px !important;
+    border-bottom: 1px solid #303030 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.top-brand) > div[data-testid="column"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center !important;
+}
+
+.top-brand {
+    display: block !important;
+    text-align: left !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+}
+
+.top-brand-caption {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+    margin: 5px 0 0 !important;
+    padding: 0 !important;
+    line-height: 1.3 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.top-brand) div[role="radiogroup"] {
+    align-items: center !important;
+    justify-content: flex-end !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.page-topline {
+    border-top: none !important;
+    border-bottom: 1px solid #292929 !important;
+    margin-top: 0 !important;
+    padding-top: 5px !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
