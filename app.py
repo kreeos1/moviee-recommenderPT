@@ -876,6 +876,152 @@ div[role="radiogroup"] label p {
     }
 }
 
+
+/* MOVIEMODE READABILITY OVERRIDES */
+
+html, body, [class*="css"] {
+    font-size: 15px;
+}
+
+.top-brand {
+    font-size: 39px;
+}
+
+.top-brand-caption {
+    font-size: 9px;
+}
+
+div[role="radiogroup"] label p {
+    font-size: 12px !important;
+}
+
+.page-topline span {
+    font-size: 11px;
+}
+
+.hero-kicker {
+    font-size: 12px;
+}
+
+.hero-title {
+    font-size: clamp(52px, 6vw, 76px);
+}
+
+.hero-description {
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.hero-footer {
+    font-size: 10px;
+}
+
+.section-kicker {
+    font-size: 11px;
+}
+
+.section-title {
+    font-size: 36px;
+}
+
+.section-description {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.metric-label {
+    font-size: 11px;
+}
+
+.metric-value {
+    font-size: 36px;
+}
+
+.metric-note {
+    font-size: 12px;
+}
+
+.feature-number {
+    font-size: 29px;
+}
+
+.feature-title {
+    font-size: 15px;
+}
+
+.feature-description {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.movie-art-word {
+    font-size: 28px;
+}
+
+.movie-art-top,
+.movie-art-bottom {
+    font-size: 9px;
+}
+
+.movie-title {
+    font-size: 15px;
+}
+
+.movie-genres {
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.movie-stat-label {
+    font-size: 9px;
+}
+
+.movie-stat-value {
+    font-size: 13px;
+}
+
+.stButton > button,
+.stFormSubmitButton > button {
+    font-size: 13px !important;
+}
+
+.stTextInput input,
+.stNumberInput input {
+    font-size: 14px !important;
+}
+
+[data-baseweb="select"] {
+    font-size: 14px !important;
+}
+
+[data-testid="stDataFrame"] {
+    font-size: 13px;
+}
+
+.stMarkdown p,
+.stMarkdown li {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.metric-card {
+    padding: 17px;
+}
+
+@media (max-width: 700px) {
+    .hero-title {
+        font-size: 48px;
+    }
+
+    .section-title {
+        font-size: 30px;
+    }
+
+    .top-brand {
+        font-size: 34px;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
