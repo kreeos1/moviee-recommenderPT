@@ -5,3 +5,8 @@ venv/
 .env
 .streamlit/secrets.toml
 .DS_Store
+/data/data/
+/data/movie_posters.csv
+/data/posters/
+/src/build_poster_links.py
+/src/download_posters.py
