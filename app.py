@@ -1,5 +1,5 @@
-
 import html
+import time
 import streamlit as st
 import pandas as pd
 
@@ -18,6 +18,7 @@ from src.movie_recommender import (
     load_prediction_logs
 )
 
+from src.drift_monitoring import monitor_rating_drift
 st.set_page_config(
     page_title="MOVIE MODE | Movie Recommendation System",
     page_icon="🎬",
@@ -2039,6 +2040,69 @@ elif page == "Model Lab":
     )
 
 
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    section_header(
+        "MODEL MONITORING",
+        "DATA DRIFT MONITORING",
+        "Compare the original training rating distribution with a separate test dataset."
+    )
+
+    try:
+        drift = monitor_rating_drift()
+
+        drift_col1, drift_col2, drift_col3 = st.columns(3)
+
+        with drift_col1:
+            metric_card("DRIFT STATUS", drift["status"].upper(), "Rating distribution comparison")
+
+        with drift_col2:
+            metric_card("PSI SCORE", f"{drift['psi']:.4f}", "Lower values indicate greater stability")
+
+        with drift_col3:
+            metric_card("COMPARISON RECORDS", f"{drift['current_count']:,}", "Test dataset ratings")
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        section_header(
+            "DISTRIBUTION ANALYSIS",
+            "TRAINING VS. TEST RATINGS",
+            "Compare the frequency of ratings in both datasets."
+        )
+
+        distribution = drift["distribution"].copy()
+        distribution["Training %"] = distribution["Training"] / drift["reference_count"] * 100
+        distribution["Test %"] = distribution["Comparison"] / drift["current_count"] * 100
+
+        chart_data = distribution[["Rating", "Training %", "Test %"]].set_index("Rating")
+        st.bar_chart(chart_data)
+
+        st.dataframe(
+            distribution[["Rating", "Training", "Comparison", "Training %", "Test %"]],
+            use_container_width=True,
+            hide_index=True
+        )
+
+        drift_col4, drift_col5 = st.columns(2)
+
+        with drift_col4:
+            metric_card("TRAINING AVG. RATING", f"{drift['reference_mean']:.3f}", "Original training dataset")
+
+        with drift_col5:
+            metric_card("TEST AVG. RATING", f"{drift['current_mean']:.3f}", "Comparison dataset")
+
+        if drift["status"] == "Stable":
+            st.success("The rating distribution is stable. No significant distribution shift was detected.")
+        elif drift["status"] == "Moderate Drift":
+            st.warning("Moderate rating distribution drift detected. Further investigation is recommended.")
+        else:
+            st.error("Significant rating distribution drift detected. Review the dataset before relying on the model.")
+
+        st.caption("PSI: below 0.10 = Stable; 0.10 to below 0.20 = Moderate Drift; 0.20 or higher = Significant Drift.")
+        st.caption("This is offline drift analysis using existing MovieLens training and test datasets, not real-time monitoring.")
+
+    except Exception as e:
+        st.error(f"Unable to perform drift monitoring: {e}")
 elif page == "Activity":
 
     section_header(

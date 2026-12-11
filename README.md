@@ -1,12 +1,12 @@
-# Movie Recommendation System
+# MOVIEMODE – Movie Recommendation System
 
 ## 1. Project Overview
 
-The **Movie Recommendation System** is a machine learning application that helps users discover movies through content-based filtering and personalized recommendations.
+**MOVIEMODE** is a machine learning application that helps users discover movies through content-based filtering and personalized recommendations.
 
 The system uses the MovieLens Small dataset from GroupLens Research. It analyzes movie genres and user rating behavior to identify similar movies and recommend movies that users may enjoy.
 
-The application is developed using Python and Streamlit, providing an interactive interface for searching movies, generating recommendations, evaluating model performance, and monitoring recommendation activity.
+The application is developed using Python and Streamlit, providing an interactive interface for searching movies, generating recommendations, evaluating model performance, and monitoring model and recommendation activity.
 
 ## 2. Project Objectives
 
@@ -16,7 +16,8 @@ The application is developed using Python and Streamlit, providing an interactiv
 - Evaluate model performance using RMSE and MAE.
 - Tune model hyperparameters using validation data.
 - Provide an interactive web application for demonstrating the recommendation system.
-- Record recommendation activity for basic prediction monitoring.
+- Record recommendation activity for application monitoring.
+- Implement basic offline data drift analysis to compare rating distributions.
 
 ## 3. Main Features
 
@@ -40,7 +41,17 @@ Evaluate the recommendation model through:
 - Hyperparameter tuning results
 - Prediction error analysis
 
-### Prediction Monitoring
+### Data Drift Monitoring
+Compare the rating distributions of the training and test datasets using the Population Stability Index (PSI).
+
+The monitoring section displays:
+- Drift status
+- PSI score
+- Training and test rating distributions
+- Average training and test ratings
+- Comparison record count
+
+### Recommendation Activity Monitoring
 Record recommendation activity, including timestamps, user IDs, requested recommendation counts, generated recommendation counts, and recommended movie titles.
 
 ## 4. Technologies Used
@@ -59,8 +70,6 @@ Record recommendation activity, including timestamps, user IDs, requested recomm
 The project uses the **MovieLens ml-latest-small dataset** provided by GroupLens Research.
 
 Dataset source: https://grouplens.org/datasets/movielens/
-
-Dataset statistics:
 
 | Description | Total |
 |---|---:|
@@ -84,8 +93,6 @@ The preprocessing steps include:
 - Separating the rating dataset into training, validation, and testing sets.
 
 ### Dataset Splitting
-
-The dataset is divided into three subsets:
 
 | Dataset | Percentage | Records |
 |---|---:|---:|
@@ -139,15 +146,48 @@ A global-average rating baseline is used for comparison.
 
 The recommendation model achieved lower RMSE and MAE values than the baseline.
 
-This indicates that the trained model produced more accurate rating predictions on the testing dataset compared with the baseline.
+This indicates that the trained model produced smaller rating prediction errors on the testing dataset compared with the baseline.
 
 ### Error Analysis
 
-The system also examines prediction errors to identify cases where the model produces less accurate predictions.
+The system examines prediction errors to identify cases where the model produces less accurate predictions.
 
 This helps assess model limitations and provides opportunities for future improvements.
 
-## 9. Installation and Setup
+## 9. Data Drift Monitoring
+
+The system implements basic offline data drift monitoring using the Population Stability Index (PSI).
+
+It compares the distribution of ratings in the training dataset against the distribution in the test dataset.
+
+### PSI Interpretation
+
+| PSI Value | Interpretation |
+|---|---|
+| Below 0.10 | Stable |
+| 0.10 to below 0.20 | Moderate Drift |
+| 0.20 or higher | Significant Drift |
+
+These are heuristic interpretation thresholds.
+
+### Monitoring Results
+
+The current comparison produced the following results:
+
+| Metric | Result |
+|---|---:|
+| Drift Status | Stable |
+| PSI Score | 0.0016 |
+| Training Ratings | 80,668 |
+| Comparison Ratings | 10,084 |
+| Training Average Rating | 3.503 |
+| Test Average Rating | 3.476 |
+
+The results indicate that the training and test rating distributions are similar.
+
+**Note:** This is an offline demonstration using existing MovieLens datasets. It does not represent real-time production data drift detection.
+
+## 10. Installation and Setup
 
 ### Requirements
 
@@ -173,7 +213,7 @@ Open the local URL displayed in the terminal, usually:
 http://localhost:8501
 ```
 
-## 10. Run Automated Tests
+## 11. Run Automated Tests
 
 To execute the project's unit tests, run:
 
@@ -188,7 +228,9 @@ The current test suite covers:
 - Rating prediction
 - Similar movie recommendations
 
-## 11. Prediction Activity Monitoring
+The latest test execution completed successfully with **4 tests passed**.
+
+## 12. Recommendation Activity Monitoring
 
 The application records personalized recommendation activity in:
 
@@ -197,6 +239,7 @@ data/prediction_logs.csv
 ```
 
 The monitoring section displays:
+
 - Total recommendation requests
 - Number of unique users
 - Total movies recommended
@@ -204,7 +247,7 @@ The monitoring section displays:
 
 This provides basic monitoring of application usage and recommendation activity.
 
-## 12. Project Structure
+## 13. Project Structure
 
 ```text
 moviee-recommenderPT/
@@ -222,6 +265,7 @@ moviee-recommenderPT/
 ├── src/
 │   ├── movie_recommender.py
 │   ├── data_preprocessing.py
+│   ├── drift_monitoring.py
 │   └── eda.py
 │
 ├── models/
@@ -237,7 +281,7 @@ moviee-recommenderPT/
 └── README.md
 ```
 
-## 13. Limitations and Future Improvements
+## 14. Limitations and Future Improvements
 
 The current system uses the MovieLens Small dataset and relies on available user rating histories.
 
@@ -246,11 +290,12 @@ Potential improvements include:
 - Adding more movie information, such as actors, directors, and descriptions.
 - Improving recommendations for new users with limited rating history.
 - Improving prediction accuracy through additional algorithms and feature engineering.
-- Adding more advanced prediction monitoring and model drift detection.
+- Implementing real-time data collection and production model drift monitoring.
 - Integrating verified movie poster images.
+- Adding containerization for more consistent deployment.
 
-## 14. Conclusion
+## 15. Conclusion
 
-The Movie Recommendation System demonstrates the application of machine learning techniques in recommending movies based on content similarities and user preferences.
+MOVIEMODE demonstrates the application of machine learning techniques in recommending movies based on content similarities and user preferences.
 
-Through content-based filtering, user-based collaborative filtering, model evaluation, and an interactive Streamlit application, the project provides a working demonstration of a machine learning recommendation system.
+Through content-based filtering, user-based collaborative filtering, model evaluation, data drift analysis, and an interactive Streamlit application, the project provides a working demonstration of a machine learning recommendation system.
